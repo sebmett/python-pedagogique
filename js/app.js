@@ -345,15 +345,11 @@ async function executerPython(exercice) {
 
         // Gestion de input()
         pyodide.setStdin({
-            stdin: async () => {
-
-                const reponse = await demanderSaisie(exercice);
-
-                afficherResultat(reponse + "\n");
-
-                return reponse;
-            }
-        });
+    stdin: () => {
+        const reponse = window.prompt("Entre ta réponse :");
+        return reponse ?? "";
+    }
+});
 
         // Exécuter le programme
         await pyodide.runPythonAsync(code);
