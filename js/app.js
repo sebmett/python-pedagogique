@@ -36,7 +36,11 @@ let codeInitial = "";
 let codeArea = null;
 let output = null;
 let runButton = null;
-
+let inputContainer = null;
+let inputField = null;
+let inputPrompt = null;
+let inputSubmit = null;
+let inputResolver = null;
 
 /* =========================================
    3. CHARGEMENT DE PYODIDE
@@ -175,7 +179,20 @@ async function initialiserEditeurPython() {
     codeArea = document.getElementById("python-code");
     output = document.getElementById("python-output");
     runButton = document.getElementById("run-python");
+   inputContainer = document.getElementById("python-input-container");
+   inputField = document.getElementById("python-input");
+   inputPrompt = document.getElementById("python-input-prompt");
+   inputSubmit = document.getElementById("python-input-submit");
 
+if (inputSubmit && inputField) {
+    inputSubmit.addEventListener("click", envoyerSaisie);
+
+    inputField.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            envoyerSaisie();
+        }
+    });
+}
     const resetButton = document.getElementById("reset-python");
 
     // Aucun exercice sur cette page
@@ -227,19 +244,47 @@ async function initialiserEditeurPython() {
 }
 
 
+function demanderSaisie(message) {
+    return new Promise((resolve) => {
+        inputResolver = resolve;
+
+        inputPrompt.textContent = message || "Saisie :";
+        inputField.value = "";
+        inputContainer.hidden = false;
+        inputField.focus();
+    });
+}
+/* =========================================
+   6. ENVOYER SAISIE
+========================================= */
+function envoyerSaisie() {
+    if (!inputResolver) return;
+
+    const reponse = inputField.value;
+
+    inputContainer.hidden = true;
+
+    const resolve = inputResolver;
+    inputResolver = null;
+
+    resolve(reponse);
+}
+
 /* =========================================
    6. EXECUTION DU CODE PYTHON
 ========================================= */
 
+
 async function executerPython() {
 
     if (!pyodide) {
-
-        output.textContent =
-            "Python est encore en cours de chargement.";
-
+        output.textContent = "Python est encore en cours de chargement.";
         return;
+    }
 
+    if (!inputContainer || !inputField || !inputPrompt) {
+        output.textContent = "La zone de saisie est introuvable.";
+        return;
     }
 
     const code = pythonEditor
@@ -247,45 +292,76 @@ async function executerPython() {
         : codeArea.value;
 
     runButton.disabled = true;
-    output.textContent = "Exécution...";
+    inputContainer.hidden = true;
+    output.textContent = "";
 
     let resultat = "";
 
     try {
 
-        // Récupérer les affichages print()
         pyodide.setStdout({
-
             batched: (texte) => {
                 resultat += texte + "\n";
+                output.textContent = resultat;
             }
-
         });
 
-        // Récupérer les erreurs Python
         pyodide.setStderr({
-
             batched: (texte) => {
                 resultat += texte + "\n";
+                output.textContent = resultat;
             }
-
         });
 
-        // Exécuter le programme
-        await pyodide.runPythonAsync(code);
+        // Fonction Python input() adaptée à la console
+        pyodide.globals.set(
+            "__async_input",
+            async (message) => {
+                if (message) {
+                    resultat += String(message);
+                    output.textContent = resultat;
+                }
 
-        output.textContent =
-            resultat.trimEnd() || "(Aucune sortie)";
+                const reponse = await demanderSaisie(message);
+
+                resultat += reponse + "\n";
+                output.textContent = resultat;
+
+                return reponse;
+            }
+        );
+
+        // Adapter les appels input() pour attendre la réponse
+        const codeAdapte = code.replace(
+            /\binput\s*\(/g,
+            "await __async_input("
+        );
+
+        // Exécuter le programme dans une fonction asynchrone
+        const programme = `
+async def __programme_principal():
+${codeAdapte.split("\n").map(ligne => "    " + ligne).join("\n")}
+
+await __programme_principal()
+`;
+
+        await pyodide.runPythonAsync(programme);
+
+        if (!resultat) {
+            output.textContent = "(Aucune sortie)";
+        }
 
     } catch (error) {
 
-        output.textContent =
-            "Erreur Python :\n" + error.message;
+        output.textContent +=
+            "\nErreur Python :\n" + error.message;
 
     } finally {
 
+        inputContainer.hidden = true;
+        inputResolver = null;
         runButton.disabled = false;
 
     }
-
 }
+
