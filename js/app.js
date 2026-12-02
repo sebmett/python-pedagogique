@@ -344,10 +344,10 @@ async function executerPython(exercice) {
         });
 
         // Gestion de input()
-        pyodide.setStdin({
+       pyodide.setStdin({
     stdin: () => {
         const reponse = window.prompt("Entre ta réponse :");
-        return reponse ?? "";
+        return reponse === null ? "" : reponse;
     }
 });
 
