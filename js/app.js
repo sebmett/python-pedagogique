@@ -10,9 +10,8 @@
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-
-    const menuToggle = document.querySelector(".menu-toggle");
-    const sidebar = document.querySelector(".sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
 
     if (menuToggle && sidebar) {
         menuToggle.addEventListener("click", () => {
@@ -20,9 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Initialisation de l'éditeur Python
     initialiserEditeurPython();
-
 });
 
 
