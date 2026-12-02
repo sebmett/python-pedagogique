@@ -258,13 +258,18 @@ function reinitialiserExercice(exercice) {
    5. GESTION DE input()
 ========================================= */
 
-function demanderSaisie(exercice) {
+function demanderSaisie(exercice, promptTexte = "") {
 
     return new Promise((resolve) => {
 
         exercice.inputResolver = resolve;
 
-        exercice.inputPrompt.textContent = "Entre ta réponse :";
+        // Afficher le message dans la console
+        if (promptTexte) {
+            exercice.output.textContent += String(promptTexte);
+        }
+
+        exercice.inputPrompt.textContent = "Ta réponse :";
         exercice.inputField.value = "";
         exercice.inputContainer.hidden = false;
         exercice.inputField.focus();
@@ -278,6 +283,9 @@ function envoyerSaisie(exercice) {
     if (!exercice.inputResolver) return;
 
     const reponse = exercice.inputField.value;
+
+    // Afficher la réponse dans la console
+    exercice.output.textContent += reponse + "\n";
 
     exercice.inputContainer.hidden = true;
 
@@ -344,15 +352,20 @@ async function executerPython(exercice) {
         });
 
         // Gestion de input()
-       pyodide.setStdin({
-    stdin: () => {
-        const reponse = window.prompt("Entre ta réponse :");
-        return reponse === null ? "" : reponse;
-    }
-});
+      // Gestion de input() avec le champ de saisie intégré
+pyodide.globals.set(
+    "__python_input",
+    (promptTexte) => demanderSaisie(exercice, promptTexte)
+);
 
-        // Exécuter le programme
-        await pyodide.runPythonAsync(code);
+// Transformer input() en appel asynchrone
+const codeAsynchrone = code.replace(
+    /\binput\s*\(/g,
+    "await __python_input("
+);
+
+// Exécuter le programme
+await pyodide.runPythonAsync(codeAsynchrone);
 
         if (!resultat) {
             exercice.output.textContent = "(Aucune sortie)";
