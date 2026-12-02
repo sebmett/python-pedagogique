@@ -144,34 +144,34 @@
                 <span>Python</span>
             </div>
 
-            <textarea id="python-code">print("Bonjour et bienvenue !")</textarea>
+            <textarea class="python-code">print("Bonjour et bienvenue !")</textarea>
 
             <div class="editor-actions">
-                <button id="run-python" class="button green">
+                <button class="run-python" class="button green">
                     ▶ Exécuter le code
                 </button>
-                <button id="reset-python" class="button">
+                <button class="reset-python" class="button">
                     ↺ Réinitialiser
                 </button>
             </div>
 
             <div class="console-container">
                 <div class="console-header">Console de sortie</div>
-                <div id="python-output">Le résultat apparaîtra ici...</div>
+                <div class="python-output">Le résultat apparaîtra ici...</div>
 
-<div id="python-input-container" class="python-input-container" hidden>
-    <label id="python-input-prompt" for="python-input">
+<div class="python-input-container" class="python-input-container" hidden>
+    <label class="python-input-prompt" for="python-input">
         Saisie :
     </label>
 
     <div class="python-input-row">
         <input
             type="text"
-            id="python-input"
+            class="python-input"
             autocomplete="off"
             placeholder="Entre ta réponse..."
         >
-        <button id="python-input-submit" class="button green">
+        <button class="python-input-submit" class="button green">
             Envoyer
         </button>
     </div>
@@ -179,6 +179,84 @@
             </div>
         </div>
     </article>
+    
+<article class="exercise-card">
+    <div class="exercise-instructions">
+        <h3>Exercice 2 – Plusieurs messages</h3>
+        <p>
+            Écris un programme qui affiche trois messages différents
+            à l'aide de trois instructions print().
+        </p>
+    </div>
+
+    <div class="python-editor">
+        <div class="editor-header">
+            <span>exercice_2.py</span>
+            <span>Python</span>
+        </div>
+
+        <textarea class="python-code">print("Bonjour !")
+print("Bienvenue sur Python Academy.")
+print("À toi de programmer !")</textarea>
+
+        <div class="editor-actions">
+            <button class="button green run-python">▶ Exécuter le code</button>
+            <button class="button reset-python">↺ Réinitialiser</button>
+        </div>
+
+        <div class="console-container">
+            <div class="console-header">Console de sortie</div>
+            <div class="python-output">Le résultat apparaîtra ici...</div>
+
+            <div class="python-input-container" hidden>
+                <label class="python-input-prompt">Saisie :</label>
+                <div class="python-input-row">
+                    <input class="python-input" type="text" autocomplete="off">
+                    <button class="button green python-input-submit">Envoyer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+
+<article class="exercise-card">
+    <div class="exercise-instructions">
+        <h3>Exercice 3 – Interagir avec l'utilisateur</h3>
+        <p>
+            Demande le prénom de l'utilisateur, puis affiche un message
+            de bienvenue personnalisé.
+        </p>
+    </div>
+
+    <div class="python-editor">
+        <div class="editor-header">
+            <span>exercice_3.py</span>
+            <span>Python</span>
+        </div>
+
+        <textarea class="python-code">prenom = input("Comment t'appelles-tu ? ")
+print("Bonjour", prenom)</textarea>
+
+        <div class="editor-actions">
+            <button class="button green run-python">▶ Exécuter le code</button>
+            <button class="button reset-python">↺ Réinitialiser</button>
+        </div>
+
+        <div class="console-container">
+            <div class="console-header">Console de sortie</div>
+            <div class="python-output">Le résultat apparaîtra ici...</div>
+
+            <div class="python-input-container" hidden>
+                <label class="python-input-prompt">Saisie :</label>
+                <div class="python-input-row">
+                    <input class="python-input" type="text" autocomplete="off">
+                    <button class="button green python-input-submit">Envoyer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+
 </section>
         <footer>Python Academy · Apprendre · Tester · Progresser</footer>
     </main>
