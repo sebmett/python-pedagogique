@@ -157,7 +157,25 @@
 
             <div class="console-container">
                 <div class="console-header">Console de sortie</div>
-                <pre id="python-output">Le résultat apparaîtra ici...</pre>
+                <div id="python-output">Le résultat apparaîtra ici...</div>
+
+<div id="python-input-container" class="python-input-container" hidden>
+    <label id="python-input-prompt" for="python-input">
+        Saisie :
+    </label>
+
+    <div class="python-input-row">
+        <input
+            type="text"
+            id="python-input"
+            autocomplete="off"
+            placeholder="Entre ta réponse..."
+        >
+        <button id="python-input-submit" class="button green">
+            Envoyer
+        </button>
+    </div>
+</div>
             </div>
         </div>
     </article>
