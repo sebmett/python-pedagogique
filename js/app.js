@@ -244,14 +244,16 @@ if (inputSubmit && inputField) {
 }
 
 
-function demanderSaisie(message) {
+function demanderSaisie() {
     return new Promise((resolve) => {
+
         inputResolver = resolve;
 
-        inputPrompt.textContent = message || "Saisie :";
+        inputPrompt.textContent = "Entre ta réponse :";
         inputField.value = "";
         inputContainer.hidden = false;
         inputField.focus();
+
     });
 }
 /* =========================================
@@ -275,15 +277,11 @@ function envoyerSaisie() {
 ========================================= */
 
 
+
 async function executerPython() {
 
     if (!pyodide) {
         output.textContent = "Python est encore en cours de chargement.";
-        return;
-    }
-
-    if (!inputContainer || !inputField || !inputPrompt) {
-        output.textContent = "La zone de saisie est introuvable.";
         return;
     }
 
@@ -299,6 +297,7 @@ async function executerPython() {
 
     try {
 
+        // Sortie standard de Python
         pyodide.setStdout({
             batched: (texte) => {
                 resultat += texte + "\n";
@@ -306,6 +305,7 @@ async function executerPython() {
             }
         });
 
+        // Gestion des erreurs Python
         pyodide.setStderr({
             batched: (texte) => {
                 resultat += texte + "\n";
@@ -313,39 +313,21 @@ async function executerPython() {
             }
         });
 
-        // Fonction Python input() adaptée à la console
-        pyodide.globals.set(
-            "__async_input",
-            async (message) => {
-                if (message) {
-                    resultat += String(message);
-                    output.textContent = resultat;
-                }
+        // Gestion personnalisée de input()
+        pyodide.setStdin({
+            stdin: async () => {
 
-                const reponse = await demanderSaisie(message);
+                const reponse = await demanderSaisie("");
 
                 resultat += reponse + "\n";
                 output.textContent = resultat;
 
                 return reponse;
             }
-        );
+        });
 
-        // Adapter les appels input() pour attendre la réponse
-        const codeAdapte = code.replace(
-            /\binput\s*\(/g,
-            "await __async_input("
-        );
-
-        // Exécuter le programme dans une fonction asynchrone
-        const programme = `
-async def __programme_principal():
-${codeAdapte.split("\n").map(ligne => "    " + ligne).join("\n")}
-
-await __programme_principal()
-`;
-
-        await pyodide.runPythonAsync(programme);
+        // Exécution du programme Python
+        await pyodide.runPythonAsync(code);
 
         if (!resultat) {
             output.textContent = "(Aucune sortie)";
@@ -359,9 +341,9 @@ await __programme_principal()
     } finally {
 
         inputContainer.hidden = true;
-        inputResolver = null;
         runButton.disabled = false;
 
     }
 }
+
 
