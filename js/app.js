@@ -1,15 +1,21 @@
 
 /* =========================================
-   PYTHON PEDAGOGIQUE
+   PYTHON ACADEMY
    Application principale
 ========================================= */
 
+let pyodide = null;
+let pyodidePromise = null;
+let executionEnCours = false;
+let exercices = [];
 
 /* =========================================
-   1. MENU DE NAVIGATION
+   1. INITIALISATION
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+
+    // Menu de navigation
     const menuToggle = document.getElementById("menuToggle");
     const sidebar = document.getElementById("sidebar");
 
@@ -19,68 +25,119 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    initialiserEditeurPython();
+    // Initialisation des exercices
+    exercices = Array.from(
+        document.querySelectorAll(".exercise-card")
+    ).map((card) => ({
+        card,
+        codeArea: card.querySelector(".python-code"),
+        output: card.querySelector(".python-output"),
+        runButton: card.querySelector(".run-python"),
+        resetButton: card.querySelector(".reset-python"),
+        inputContainer: card.querySelector(".python-input-container"),
+        inputField: card.querySelector(".python-input"),
+        inputPrompt: card.querySelector(".python-input-prompt"),
+        inputSubmit: card.querySelector(".python-input-submit"),
+        editor: null,
+        codeInitial: "",
+        inputResolver: null
+    }));
+
+    // Initialiser les éditeurs
+    await initialiserCodeMirror();
+
+    // Connecter les boutons
+    exercices.forEach((exercice) => {
+        if (!exercice.codeArea || !exercice.output) return;
+
+        exercice.codeInitial = exercice.codeArea.value;
+
+        exercice.runButton?.addEventListener("click", () => {
+            executerPython(exercice);
+        });
+
+        exercice.resetButton?.addEventListener("click", () => {
+            reinitialiserExercice(exercice);
+        });
+
+        exercice.inputSubmit?.addEventListener("click", () => {
+            envoyerSaisie(exercice);
+        });
+
+        exercice.inputField?.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                envoyerSaisie(exercice);
+            }
+        });
+    });
+
+    // Charger Python
+    await chargerPython();
 });
 
 
 /* =========================================
-   2. VARIABLES PYTHON
-========================================= */
-
-let pyodide = null;
-let pythonEditor = null;
-let codeInitial = "";
-let codeArea = null;
-let output = null;
-let runButton = null;
-let inputContainer = null;
-let inputField = null;
-let inputPrompt = null;
-let inputSubmit = null;
-let inputResolver = null;
-
-/* =========================================
-   3. CHARGEMENT DE PYODIDE
+   2. CHARGEMENT DE PYTHON (PYODIDE)
 ========================================= */
 
 async function chargerPython() {
 
-    output.textContent = "Chargement de Python...";
-    runButton.disabled = true;
+    exercices.forEach((exercice) => {
+        exercice.output.textContent = "Chargement de Python...";
+        if (exercice.runButton) {
+            exercice.runButton.disabled = true;
+        }
+    });
 
     try {
 
-        const script = document.createElement("script");
+        if (!pyodidePromise) {
 
-        script.src =
-            "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+            pyodidePromise = (async () => {
 
-        document.head.appendChild(script);
+                const script = document.createElement("script");
 
-        await new Promise((resolve, reject) => {
-            script.onload = resolve;
-            script.onerror = reject;
+                script.src =
+                    "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+
+                document.head.appendChild(script);
+
+                await new Promise((resolve, reject) => {
+                    script.onload = resolve;
+                    script.onerror = reject;
+                });
+
+                return await loadPyodide();
+
+            })();
+
+        }
+
+        pyodide = await pyodidePromise;
+
+        exercices.forEach((exercice) => {
+            exercice.output.textContent =
+                "Python est prêt ! Tu peux exécuter ton programme.";
+
+            if (exercice.runButton) {
+                exercice.runButton.disabled = false;
+            }
         });
-
-        pyodide = await loadPyodide();
-
-        output.textContent =
-            "Python est prêt ! Tu peux exécuter ton programme.";
-
-        runButton.disabled = false;
 
     } catch (error) {
 
-        output.textContent =
-            "Impossible de charger Python :\n" + error.message;
+        exercices.forEach((exercice) => {
+            exercice.output.textContent =
+                "Impossible de charger Python :\n" + error.message;
+        });
 
+        console.error("Erreur de chargement de Python :", error);
     }
-
 }
 
 
 /* =========================================
-   4. INITIALISATION DE CODEMIRROR
+   3. INITIALISATION DE CODEMIRROR
 ========================================= */
 
 async function initialiserCodeMirror() {
@@ -93,62 +150,63 @@ async function initialiserCodeMirror() {
             { python },
             { oneDark }
         ] = await Promise.all([
-
             import("https://esm.sh/@codemirror/view@6"),
             import("https://esm.sh/@codemirror/commands@6"),
             import("https://esm.sh/@codemirror/lang-python@6"),
             import("https://esm.sh/@codemirror/theme-one-dark@6")
-
         ]);
 
-        const editorContainer = document.createElement("div");
-        editorContainer.id = "code-editor";
+        exercices.forEach((exercice, index) => {
 
-        codeArea.parentNode.insertBefore(
-            editorContainer,
-            codeArea
-        );
+            if (!exercice.codeArea) return;
 
-        codeArea.style.display = "none";
+            const editorContainer = document.createElement("div");
 
-        pythonEditor = new EditorView({
+            editorContainer.className = "code-editor";
+            editorContainer.id = "code-editor-" + index;
 
-            doc: codeInitial,
+            exercice.codeArea.parentNode.insertBefore(
+                editorContainer,
+                exercice.codeArea
+            );
 
-            extensions: [
+            exercice.codeArea.style.display = "none";
 
-                lineNumbers(),
+            exercice.editor = new EditorView({
 
-                keymap.of([
-                    indentWithTab,
-                    ...defaultKeymap
-                ]),
+                doc: exercice.codeInitial || exercice.codeArea.value,
 
-                python(),
+                extensions: [
+                    lineNumbers(),
 
-                oneDark,
+                    keymap.of([
+                        indentWithTab,
+                        ...defaultKeymap
+                    ]),
 
-                EditorView.theme({
+                    python(),
+                    oneDark,
 
-                    "&": {
-                        minHeight: "200px",
-                        fontSize: "14px"
-                    },
+                    EditorView.theme({
+                        "&": {
+                            minHeight: "200px",
+                            fontSize: "14px"
+                        },
 
-                    ".cm-scroller": {
-                        fontFamily: "'Fira Code', Consolas, monospace",
-                        overflow: "auto"
-                    },
+                        ".cm-scroller": {
+                            fontFamily: "'Fira Code', Consolas, monospace",
+                            overflow: "auto"
+                        },
 
-                    ".cm-content": {
-                        padding: "12px 0"
-                    }
+                        ".cm-content": {
+                            padding: "12px 0"
+                        }
+                    })
+                ],
 
-                })
+                parent: editorContainer
 
-            ],
-
-            parent: editorContainer
+            });
 
         });
 
@@ -156,191 +214,167 @@ async function initialiserCodeMirror() {
 
         console.error("Erreur CodeMirror :", error);
 
-        codeArea.style.display = "block";
-
-        output.textContent =
-            "L'éditeur avancé n'a pas pu être chargé. " +
-            "La zone de texte classique reste disponible.";
-
+        exercices.forEach((exercice) => {
+            if (exercice.codeArea) {
+                exercice.codeArea.style.display = "block";
+            }
+        });
     }
-
 }
 
 
 /* =========================================
-   5. INITIALISATION DE L'EXERCICE
+   4. RÉINITIALISER UN EXERCICE
 ========================================= */
 
-async function initialiserEditeurPython() {
+function reinitialiserExercice(exercice) {
 
-    codeArea = document.getElementById("python-code");
-    output = document.getElementById("python-output");
-    runButton = document.getElementById("run-python");
-   inputContainer = document.getElementById("python-input-container");
-   inputField = document.getElementById("python-input");
-   inputPrompt = document.getElementById("python-input-prompt");
-   inputSubmit = document.getElementById("python-input-submit");
+    if (executionEnCours) return;
 
-if (inputSubmit && inputField) {
-    inputSubmit.addEventListener("click", envoyerSaisie);
+    if (exercice.editor) {
 
-    inputField.addEventListener("keydown", (event) => {
-        if (event.key === "Enter") {
-            envoyerSaisie();
-        }
-    });
-}
-    const resetButton = document.getElementById("reset-python");
-
-    // Aucun exercice sur cette page
-    if (!codeArea || !output || !runButton) {
-        return;
-    }
-
-    codeInitial = codeArea.value;
-
-    // Initialiser CodeMirror
-    await initialiserCodeMirror();
-
-    // Bouton Exécuter
-    runButton.addEventListener("click", executerPython);
-
-    // Bouton Réinitialiser
-    if (resetButton) {
-
-        resetButton.addEventListener("click", () => {
-
-            if (pythonEditor) {
-
-                pythonEditor.dispatch({
-
-                    changes: {
-                        from: 0,
-                        to: pythonEditor.state.doc.length,
-                        insert: codeInitial
-                    }
-
-                });
-
-            } else {
-
-                codeArea.value = codeInitial;
-
+        exercice.editor.dispatch({
+            changes: {
+                from: 0,
+                to: exercice.editor.state.doc.length,
+                insert: exercice.codeInitial
             }
-
-            output.textContent =
-                "Le résultat apparaîtra ici...";
-
         });
 
+    } else if (exercice.codeArea) {
+
+        exercice.codeArea.value = exercice.codeInitial;
+
     }
 
-    // Charger Python
-    await chargerPython();
+    exercice.output.textContent =
+        "Le résultat apparaîtra ici...";
 
+    exercice.inputContainer.hidden = true;
 }
 
 
-function demanderSaisie() {
+/* =========================================
+   5. GESTION DE input()
+========================================= */
+
+function demanderSaisie(exercice) {
+
     return new Promise((resolve) => {
 
-        inputResolver = resolve;
+        exercice.inputResolver = resolve;
 
-        inputPrompt.textContent = "Entre ta réponse :";
-        inputField.value = "";
-        inputContainer.hidden = false;
-        inputField.focus();
+        exercice.inputPrompt.textContent = "Entre ta réponse :";
+        exercice.inputField.value = "";
+        exercice.inputContainer.hidden = false;
+        exercice.inputField.focus();
 
     });
 }
-/* =========================================
-   6. ENVOYER SAISIE
-========================================= */
-function envoyerSaisie() {
-    if (!inputResolver) return;
 
-    const reponse = inputField.value;
 
-    inputContainer.hidden = true;
+function envoyerSaisie(exercice) {
 
-    const resolve = inputResolver;
-    inputResolver = null;
+    if (!exercice.inputResolver) return;
+
+    const reponse = exercice.inputField.value;
+
+    exercice.inputContainer.hidden = true;
+
+    const resolve = exercice.inputResolver;
+    exercice.inputResolver = null;
 
     resolve(reponse);
 }
 
+
 /* =========================================
-   6. EXECUTION DU CODE PYTHON
+   6. EXÉCUTION DU CODE PYTHON
 ========================================= */
 
-
-
-async function executerPython() {
+async function executerPython(exercice) {
 
     if (!pyodide) {
-        output.textContent = "Python est encore en cours de chargement.";
+        exercice.output.textContent =
+            "Python est encore en cours de chargement.";
         return;
     }
 
-    const code = pythonEditor
-        ? pythonEditor.state.doc.toString()
-        : codeArea.value;
+    if (executionEnCours) {
+        exercice.output.textContent =
+            "Un autre exercice est en cours d'exécution.";
+        return;
+    }
 
-    runButton.disabled = true;
-    inputContainer.hidden = true;
-    output.textContent = "";
+    executionEnCours = true;
+
+    // Désactiver les boutons pendant l'exécution
+    exercices.forEach((item) => {
+        if (item.runButton) item.runButton.disabled = true;
+    });
+
+    exercice.inputContainer.hidden = true;
+    exercice.output.textContent = "";
+
+    const code = exercice.editor
+        ? exercice.editor.state.doc.toString()
+        : exercice.codeArea.value;
 
     let resultat = "";
 
+    function afficherResultat(texte) {
+        resultat += texte;
+        exercice.output.textContent = resultat;
+    }
+
     try {
 
-        // Sortie standard de Python
+        // Sortie standard
         pyodide.setStdout({
             batched: (texte) => {
-                resultat += texte + "\n";
-                output.textContent = resultat;
+                afficherResultat(texte + "\n");
             }
         });
 
         // Gestion des erreurs Python
         pyodide.setStderr({
             batched: (texte) => {
-                resultat += texte + "\n";
-                output.textContent = resultat;
+                afficherResultat(texte + "\n");
             }
         });
 
-        // Gestion personnalisée de input()
+        // Gestion de input()
         pyodide.setStdin({
             stdin: async () => {
 
-                const reponse = await demanderSaisie("");
+                const reponse = await demanderSaisie(exercice);
 
-                resultat += reponse + "\n";
-                output.textContent = resultat;
+                afficherResultat(reponse + "\n");
 
                 return reponse;
             }
         });
 
-        // Exécution du programme Python
+        // Exécuter le programme
         await pyodide.runPythonAsync(code);
 
         if (!resultat) {
-            output.textContent = "(Aucune sortie)";
+            exercice.output.textContent = "(Aucune sortie)";
         }
 
     } catch (error) {
 
-        output.textContent +=
+        exercice.output.textContent +=
             "\nErreur Python :\n" + error.message;
 
     } finally {
 
-        inputContainer.hidden = true;
-        runButton.disabled = false;
+        exercice.inputContainer.hidden = true;
+        executionEnCours = false;
+
+        exercices.forEach((item) => {
+            if (item.runButton) item.runButton.disabled = false;
+        });
 
     }
 }
-
-
