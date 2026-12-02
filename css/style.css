@@ -536,3 +536,16 @@ textarea#python-code {
         text-align: center;
     }
 }
+#code-editor {
+    overflow: hidden;
+    border: 1px solid #34445b;
+    border-radius: 0 0 9px 9px;
+}
+
+#code-editor .cm-editor {
+    min-height: 200px;
+}
+
+#code-editor .cm-scroller {
+    overflow: auto;
+}
