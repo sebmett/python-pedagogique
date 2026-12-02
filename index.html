@@ -1,26 +1,34 @@
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Apprendre et pratiquer Python.">
+
     <title>Python Academy</title>
+
     <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap">
+
     <script src="js/app.js" defer></script>
-    <link rel="stylesheet"
-    href="https://esm.sh/@codemirror/view@6/style.css">
-    <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap">
 </head>
+
 <body>
+
+    <!-- MENU LATERAL -->
     <aside class="sidebar" id="sidebar">
+
         <a class="brand" href="index.html">
             <span class="logo">Py</span>
             <span>Python Academy</span>
         </a>
 
         <p class="menu-title">APPRENDRE</p>
+
         <nav>
             <a class="active" href="#accueil">⌂ Accueil</a>
             <a href="#cours">▤ Mes cours</a>
@@ -29,70 +37,136 @@
         </nav>
 
         <p class="menu-title">RESSOURCES</p>
+
         <nav>
             <a href="#aide">? Aide-mémoire</a>
         </nav>
 
         <div class="sidebar-tip">
             <strong>💡 Un conseil</strong>
-            <p>La programmation s'apprend en pratiquant. N'hésite pas à tester tes idées !</p>
+            <p>
+                La programmation s'apprend en pratiquant.
+                N'hésite pas à tester tes idées !
+            </p>
         </div>
+
     </aside>
 
+
+    <!-- CONTENU PRINCIPAL -->
     <main id="accueil">
+
+        <!-- BARRE SUPERIEURE -->
         <header class="topbar">
-            <button id="menuToggle" aria-label="Ouvrir le menu">☰</button>
+
+            <button id="menuToggle"
+                    class="menu-toggle"
+                    aria-label="Ouvrir le menu">
+                ☰
+            </button>
+
             <span>Espace d'apprentissage / Accueil</span>
+
             <span class="online">● Prêt à coder ?</span>
+
         </header>
 
+
+        <!-- ACCUEIL -->
         <section class="hero">
+
             <div>
-                <span class="eyebrow">TON ESPACE POUR PROGRESSER</span>
-                <h1>Bienvenue dans<br>
+
+                <span class="eyebrow">
+                    TON ESPACE POUR PROGRESSER
+                </span>
+
+                <h1>
+                    Bienvenue dans<br>
                     <span>Python Academy !</span>
                 </h1>
+
                 <p>
                     Découvre Python, entraîne-toi à programmer
                     et progresse à ton rythme. Chaque ligne de
                     code te rapproche de ton objectif.
                 </p>
-                <a class="button" href="#cours">Découvrir les cours →</a>
+
+                <a class="button" href="#cours">
+                    Découvrir les cours →
+                </a>
+
             </div>
 
             <div class="code-card">
-                <div class="code-title">● ● ● &nbsp; mon_programme.py</div>
+
+                <div class="code-title">
+                    ● ● ● &nbsp; mon_programme.py
+                </div>
+
                 <pre><span>print</span>("Bonjour !")
 <span>print</span>("Bienvenue.")
 
 <span class="comment"># À toi de jouer !</span></pre>
+
                 <div class="console">
                     ▶ Bonjour !<br>
                     &nbsp;&nbsp; Bienvenue.
                 </div>
+
             </div>
+
         </section>
 
+
+        <!-- STATISTIQUES -->
         <section class="stats">
-            <article><span>▤</span><strong>À ton rythme</strong><small>Avance quand tu veux</small></article>
-            <article><span>⌨</span><strong>Pratique</strong><small>Code directement ici</small></article>
-            <article><span>✦</span><strong>Progresse</strong><small>Relève des défis</small></article>
+
+            <article>
+                <span>▤</span>
+                <strong>À ton rythme</strong>
+                <small>Avance quand tu veux</small>
+            </article>
+
+            <article>
+                <span>⌨</span>
+                <strong>Pratique</strong>
+                <small>Code directement ici</small>
+            </article>
+
+            <article>
+                <span>✦</span>
+                <strong>Progresse</strong>
+                <small>Relève des défis</small>
+            </article>
+
         </section>
 
+
+        <!-- COURS -->
         <section id="cours">
+
             <div class="section-heading">
+
                 <div>
                     <span class="eyebrow">TON PARCOURS</span>
                     <h2>Les séries Python</h2>
-                    <p>Choisis une série et commence à apprendre.</p>
+                    <p>
+                        Choisis une série et commence à apprendre.
+                    </p>
                 </div>
+
             </div>
 
             <div class="courses">
+
                 <article class="course">
                     <span class="number">SÉRIE 01</span>
                     <h3>Premiers pas avec Python</h3>
-                    <p>Découvre Thonny, écris tes premières instructions et affiche des messages.</p>
+                    <p>
+                        Découvre Thonny, écris tes premières
+                        instructions et affiche des messages.
+                    </p>
                     <span class="tag">Débutant</span>
                     <a href="#serie-01">Découvrir la série →</a>
                 </article>
@@ -100,7 +174,10 @@
                 <article class="course">
                     <span class="number">SÉRIE 02</span>
                     <h3>Les variables</h3>
-                    <p>Apprends à stocker des informations et à utiliser des variables.</p>
+                    <p>
+                        Apprends à stocker des informations
+                        et à utiliser des variables.
+                    </p>
                     <span class="tag">Débutant</span>
                     <a href="#serie-02">Découvrir la série →</a>
                 </article>
@@ -108,157 +185,307 @@
                 <article class="course">
                     <span class="number">SÉRIE 03</span>
                     <h3>Les opérations</h3>
-                    <p>Effectue des calculs et découvre les opérateurs Python.</p>
+                    <p>
+                        Effectue des calculs et découvre
+                        les opérateurs Python.
+                    </p>
                     <span class="tag">Débutant</span>
                     <a href="#serie-03">Découvrir la série →</a>
                 </article>
+
             </div>
+
         </section>
 
-        <section class="practice" id="exercices">
-            <div>
-                <h2>🚀 Prêt à passer à la pratique ?</h2>
-                <p>Les exercices te permettront de mettre en application ce que tu as appris.</p>
-            </div>
-            <a class="button green" href="#defis">Voir les exercices →</a>
-        </section>
+
+        <!-- EXERCICES -->
         <section class="exercise-section" id="serie-01">
-    <div class="section-heading">
-        <span class="eyebrow">SÉRIE 01 · PREMIERS PAS</span>
-        <h2>À toi de programmer !</h2>
-        <p>Teste directement ton code Python dans l'éditeur ci-dessous.</p>
-    </div>
 
-    <article class="exercise-card">
-        <div class="exercise-instructions">
-            <h3>Exercice 1 – Afficher un message</h3>
-            <p>
-                Écris un programme Python qui affiche le message
-                <strong>Bonjour et bienvenue !</strong>
-            </p>
-        </div>
+            <div class="section-heading">
 
-        <div class="python-editor">
-            <div class="editor-header">
-                <span>mon_programme.py</span>
-                <span>Python</span>
+                <div>
+                    <span class="eyebrow">
+                        SÉRIE 01 · PREMIERS PAS
+                    </span>
+
+                    <h2>À toi de programmer !</h2>
+
+                    <p>
+                        Entraîne-toi directement dans ton navigateur.
+                        Écris ton code et exécute-le pour voir le résultat.
+                    </p>
+                </div>
+
             </div>
 
-            <textarea class="python-code">print("Bonjour et bienvenue !")</textarea>
 
-            <div class="editor-actions">
-                <button class="run-python" class="button green">
-                    ▶ Exécuter le code
-                </button>
-                <button class="reset-python" class="button">
-                    ↺ Réinitialiser
-                </button>
-            </div>
+            <!-- EXERCICE 1 -->
+            <article class="exercise-card">
 
-            <div class="console-container">
-                <div class="console-header">Console de sortie</div>
-                <div class="python-output">Le résultat apparaîtra ici...</div>
+                <div class="exercise-instructions">
 
-<div class="python-input-container" class="python-input-container" hidden>
-    <label class="python-input-prompt" for="python-input">
-        Saisie :
-    </label>
+                    <h3>Exercice 1 – Afficher un message</h3>
 
-    <div class="python-input-row">
-        <input
-            type="text"
-            class="python-input"
-            autocomplete="off"
-            placeholder="Entre ta réponse..."
-        >
-        <button class="python-input-submit" class="button green">
-            Envoyer
-        </button>
-    </div>
-</div>
-            </div>
-        </div>
-    </article>
-    
-<article class="exercise-card">
-    <div class="exercise-instructions">
-        <h3>Exercice 2 – Plusieurs messages</h3>
-        <p>
-            Écris un programme qui affiche trois messages différents
-            à l'aide de trois instructions print().
-        </p>
-    </div>
+                    <p>
+                        Écris un programme Python qui affiche le message
+                        <strong>Bonjour et bienvenue !</strong>
+                    </p>
 
-    <div class="python-editor">
-        <div class="editor-header">
-            <span>exercice_2.py</span>
-            <span>Python</span>
-        </div>
+                </div>
 
-        <textarea class="python-code">print("Bonjour !")
+                <div class="python-editor">
+
+                    <div class="editor-header">
+                        <span>exercice_1.py</span>
+                        <span>Python</span>
+                    </div>
+
+                    <textarea class="python-code">print("Bonjour et bienvenue !")</textarea>
+
+                    <div class="editor-actions">
+
+                        <button class="button green run-python">
+                            ▶ Exécuter le code
+                        </button>
+
+                        <button class="button reset-python">
+                            ↺ Réinitialiser
+                        </button>
+
+                    </div>
+
+                    <div class="console-container">
+
+                        <div class="console-header">
+                            Console de sortie
+                        </div>
+
+                        <div class="python-output">
+                            Le résultat apparaîtra ici...
+                        </div>
+
+                        <div class="python-input-container" hidden>
+
+                            <label class="python-input-prompt">
+                                Saisie :
+                            </label>
+
+                            <div class="python-input-row">
+
+                                <input class="python-input"
+                                       type="text"
+                                       autocomplete="off"
+                                       placeholder="Entre ta réponse...">
+
+                                <button class="button green python-input-submit">
+                                    Envoyer
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- EXERCICE 2 -->
+            <article class="exercise-card">
+
+                <div class="exercise-instructions">
+
+                    <h3>Exercice 2 – Plusieurs messages</h3>
+
+                    <p>
+                        Écris un programme qui affiche trois messages
+                        différents à l'aide de trois instructions
+                        <strong>print()</strong>.
+                    </p>
+
+                </div>
+
+                <div class="python-editor">
+
+                    <div class="editor-header">
+                        <span>exercice_2.py</span>
+                        <span>Python</span>
+                    </div>
+
+                    <textarea class="python-code">print("Bonjour !")
 print("Bienvenue sur Python Academy.")
 print("À toi de programmer !")</textarea>
 
-        <div class="editor-actions">
-            <button class="button green run-python">▶ Exécuter le code</button>
-            <button class="button reset-python">↺ Réinitialiser</button>
-        </div>
+                    <div class="editor-actions">
 
-        <div class="console-container">
-            <div class="console-header">Console de sortie</div>
-            <div class="python-output">Le résultat apparaîtra ici...</div>
+                        <button class="button green run-python">
+                            ▶ Exécuter le code
+                        </button>
 
-            <div class="python-input-container" hidden>
-                <label class="python-input-prompt">Saisie :</label>
-                <div class="python-input-row">
-                    <input class="python-input" type="text" autocomplete="off">
-                    <button class="button green python-input-submit">Envoyer</button>
+                        <button class="button reset-python">
+                            ↺ Réinitialiser
+                        </button>
+
+                    </div>
+
+                    <div class="console-container">
+
+                        <div class="console-header">
+                            Console de sortie
+                        </div>
+
+                        <div class="python-output">
+                            Le résultat apparaîtra ici...
+                        </div>
+
+                        <div class="python-input-container" hidden>
+
+                            <label class="python-input-prompt">
+                                Saisie :
+                            </label>
+
+                            <div class="python-input-row">
+
+                                <input class="python-input"
+                                       type="text"
+                                       autocomplete="off"
+                                       placeholder="Entre ta réponse...">
+
+                                <button class="button green python-input-submit">
+                                    Envoyer
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
-            </div>
-        </div>
-    </div>
-</article>
 
-<article class="exercise-card">
-    <div class="exercise-instructions">
-        <h3>Exercice 3 – Interagir avec l'utilisateur</h3>
-        <p>
-            Demande le prénom de l'utilisateur, puis affiche un message
-            de bienvenue personnalisé.
-        </p>
-    </div>
+            </article>
 
-    <div class="python-editor">
-        <div class="editor-header">
-            <span>exercice_3.py</span>
-            <span>Python</span>
-        </div>
 
-        <textarea class="python-code">prenom = input("Comment t'appelles-tu ? ")
+            <!-- EXERCICE 3 -->
+            <article class="exercise-card">
+
+                <div class="exercise-instructions">
+
+                    <h3>Exercice 3 – Interagir avec l'utilisateur</h3>
+
+                    <p>
+                        Demande le prénom de l'utilisateur, puis affiche
+                        un message de bienvenue personnalisé.
+                    </p>
+
+                </div>
+
+                <div class="python-editor">
+
+                    <div class="editor-header">
+                        <span>exercice_3.py</span>
+                        <span>Python</span>
+                    </div>
+
+                    <textarea class="python-code">prenom = input("Comment t'appelles-tu ? ")
 print("Bonjour", prenom)</textarea>
 
-        <div class="editor-actions">
-            <button class="button green run-python">▶ Exécuter le code</button>
-            <button class="button reset-python">↺ Réinitialiser</button>
-        </div>
+                    <div class="editor-actions">
 
-        <div class="console-container">
-            <div class="console-header">Console de sortie</div>
-            <div class="python-output">Le résultat apparaîtra ici...</div>
+                        <button class="button green run-python">
+                            ▶ Exécuter le code
+                        </button>
 
-            <div class="python-input-container" hidden>
-                <label class="python-input-prompt">Saisie :</label>
-                <div class="python-input-row">
-                    <input class="python-input" type="text" autocomplete="off">
-                    <button class="button green python-input-submit">Envoyer</button>
+                        <button class="button reset-python">
+                            ↺ Réinitialiser
+                        </button>
+
+                    </div>
+
+                    <div class="console-container">
+
+                        <div class="console-header">
+                            Console de sortie
+                        </div>
+
+                        <div class="python-output">
+                            Le résultat apparaîtra ici...
+                        </div>
+
+                        <div class="python-input-container" hidden>
+
+                            <label class="python-input-prompt">
+                                Saisie :
+                            </label>
+
+                            <div class="python-input-row">
+
+                                <input class="python-input"
+                                       type="text"
+                                       autocomplete="off"
+                                       placeholder="Entre ta réponse...">
+
+                                <button class="button green python-input-submit">
+                                    Envoyer
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- DEFIS -->
+        <section class="practice" id="defis">
+
+            <div>
+                <h2>🚀 Prêt à passer à la pratique ?</h2>
+
+                <p>
+                    Les exercices te permettront de mettre en
+                    application ce que tu as appris.
+                </p>
+            </div>
+
+            <a class="button green" href="#serie-01">
+                Voir les exercices →
+            </a>
+
+        </section>
+
+
+        <!-- AIDE-MEMOIRE -->
+        <section id="aide" class="exercise-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">RESSOURCES</span>
+                    <h2>Aide-mémoire Python</h2>
+                    <p>
+                        Retrouve prochainement les principales
+                        instructions et notions Python.
+                    </p>
                 </div>
             </div>
-        </div>
-    </div>
-</article>
 
-</section>
-        <footer>Python Academy · Apprendre · Tester · Progresser</footer>
+        </section>
+
+
+        <!-- PIED DE PAGE -->
+        <footer>
+            Python Academy · Apprendre · Tester · Progresser
+        </footer>
+
     </main>
+
 </body>
 </html>
