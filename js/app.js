@@ -1,4 +1,5 @@
-
+let pythonEditor = null;
+let codeInitial = "";
 const menuToggle = document.querySelector("#menuToggle");
 const sidebar = document.querySelector("#sidebar");
 
@@ -59,7 +60,9 @@ async function chargerPython() {
 }
 
 async function executerPython() {
-    const code = document.getElementById("python-code").value;
+    const code = pythonEditor
+    ? pythonEditor.state.doc.toString()
+    : document.getElementById("python-code").value;
     const output = document.getElementById("python-output");
     const runButton = document.getElementById("run-python");
 
@@ -98,20 +101,78 @@ async function executerPython() {
     }
 }
 
-function initialiserEditeurPython() {
+
+async function initialiserEditeurPython() {
     const runButton = document.getElementById("run-python");
     const resetButton = document.getElementById("reset-python");
     const codeArea = document.getElementById("python-code");
 
     if (!runButton || !codeArea) return;
 
+    codeInitial = codeArea.value;
+
+    try {
+        // Chargement de CodeMirror
+        const { basicSetup, EditorView } =
+            await import("https://esm.sh/codemirror");
+
+        const { python } =
+            await import("https://esm.sh/@codemirror/lang-python");
+
+        const { oneDark } =
+            await import("https://esm.sh/@codemirror/theme-one-dark");
+
+        // Création de la zone d'édition
+        const editorContainer = document.createElement("div");
+        editorContainer.id = "code-editor";
+
+        codeArea.parentNode.insertBefore(
+            editorContainer,
+            codeArea
+        );
+
+        codeArea.style.display = "none";
+
+        pythonEditor = new EditorView({
+            doc: codeInitial,
+            extensions: [
+                basicSetup,
+                python(),
+                oneDark,
+                EditorView.theme({
+                    "&": {
+                        minHeight: "200px",
+                        fontSize: "14px"
+                    },
+                    ".cm-scroller": {
+                        fontFamily: "'Fira Code', Consolas, monospace"
+                    }
+                })
+            ],
+            parent: editorContainer
+        });
+
+    } catch (error) {
+        console.error("Erreur CodeMirror :", error);
+        codeArea.style.display = "block";
+    }
+
     runButton.addEventListener("click", executerPython);
 
     if (resetButton) {
-        const codeInitial = codeArea.value;
-
         resetButton.addEventListener("click", () => {
-            codeArea.value = codeInitial;
+            if (pythonEditor) {
+                pythonEditor.dispatch({
+                    changes: {
+                        from: 0,
+                        to: pythonEditor.state.doc.length,
+                        insert: codeInitial
+                    }
+                });
+            } else {
+                codeArea.value = codeInitial;
+            }
+
             document.getElementById("python-output").textContent =
                 "Le résultat apparaîtra ici...";
         });
@@ -119,5 +180,10 @@ function initialiserEditeurPython() {
 
     chargerPython();
 }
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initialiserEditeurPython
+);
 
 document.addEventListener("DOMContentLoaded", initialiserEditeurPython);
