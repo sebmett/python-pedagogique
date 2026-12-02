@@ -943,25 +943,27 @@ footer {
 
 
 @media (max-width: 900px) {
-
     .sidebar {
         transform: translateX(-100%);
+        transition: transform 0.25s ease;
     }
 
-    .sidebar.open {
+    .sidebar.active {
         transform: translateX(0);
     }
 
     main {
         margin-left: 0;
+        width: 100%;
+        padding: 0 22px 25px;
     }
 
-    .menu-toggle {
-        display: inline-block;
-    }
-
-    .hero {
-        margin-top: 22px;
+    #menuToggle {
+        display: block;
+        border: 0;
+        background: none;
+        font-size: 22px;
+        cursor: pointer;
     }
 }
 
